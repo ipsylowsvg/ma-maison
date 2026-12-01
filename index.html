@@ -32,6 +32,19 @@ button{margin-top:12px;padding:10px 14px;font-size:15px;border:0;border-radius:1
 .spot:focus-visible{outline:3px solid #fff}
 #panel{margin-top:12px;min-height:150px}
 #panel .grid[hidden]{display:none}
+@media (min-width:700px){
+main{max-width:720px;padding:28px 28px 56px}
+.house{max-width:calc((100vh - 150px)*0.7767);margin-left:auto;margin-right:auto}
+.spot span{font-size:16px;padding:6px 10px;margin-bottom:6px}
+.tile{min-height:120px}.tile b{font-size:20px}.tile small{font-size:14px}
+}
+@media (min-width:700px) and (orientation:portrait){.house{max-width:calc((100vh - 380px)*0.7767)}}
+@media (min-width:900px) and (orientation:landscape){
+main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-content:start}
+main>h1,main>p{grid-column:1/-1}
+.house{grid-column:1;align-self:start;position:sticky;top:12px;width:100%;margin-top:14px}
+.side{grid-column:2}
+}
 </style>
 </head>
 <body>
@@ -39,6 +52,7 @@ button{margin-top:12px;padding:10px 14px;font-size:15px;border:0;border-radius:1
 <h1>Ma Maison</h1>
 <p>Touchez <b>Salon</b> ou <b>Prise</b> pour lancer l'allumage, et <b>Caméra</b> pour ouvrir le babyphone. Les autres pièces affichent leurs commandes. Le dessin n'indique pas l'état réel.</p>
 <div class="house" id="house"><svg id="art" viewBox="0 0 160 206" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+<div class="side">
 <section id="panel" aria-live="polite">
 <h2 id="ptitle">Choisissez une pièce</h2>
 <div class="grid" data-g="salon" hidden></div><div class="grid" data-g="chambre" hidden></div><div class="grid" data-g="bebe" hidden></div><div class="grid" data-g="camera" hidden></div><div class="grid" data-g="smart" hidden></div><div class="grid" data-g="air" hidden></div>
@@ -72,6 +86,7 @@ button{margin-top:12px;padding:10px 14px;font-size:15px;border:0;border-radius:1
 <p>Le nom saisi doit être identique à celui du raccourci. Il est mémorisé dans ce navigateur uniquement, si celui-ci l'autorise.</p>
 <form id="form"><div id="fields"></div><button>Enregistrer</button> <span id="msg" role="status"></span></form>
 </details>
+</div>
 </main>
 <script>
 const DEFAULTS=[
