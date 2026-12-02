@@ -6,63 +6,98 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ma Maison">
 <title>Ma Maison</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Patrick+Hand&display=swap">
 <style>
-:root{--bg:#f3f4f1;--card:#fff;--ink:#18201c;--mute:#5d6861;--line:#dde1db;--accent:#1f6f54}
-@media (prefers-color-scheme:dark){:root{--bg:#111512;--card:#1b211d;--ink:#eef2ee;--mute:#a3ada6;--line:#2d352f;--accent:#6fcaa6}}
+:root{--n:#17171a;--paper:#fbf6e8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:24px 16px 48px}
-h1{margin:0;font-size:30px}h2{font-size:18px;margin:28px 0 10px}
-p{margin:6px 0;color:var(--mute)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:108px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);text-decoration:none}
-.tile:active{border-color:var(--accent);transform:scale(.98)}
-.tile b{font-size:17px}.tile small{color:var(--mute);overflow-wrap:anywhere}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
-summary{font-weight:600;cursor:pointer}
-li{margin:6px 0}ol,ul{padding-left:20px}
-label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
-input{width:100%;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-button{margin-top:12px;padding:10px 14px;font-size:15px;border:0;border-radius:10px;background:var(--accent);color:var(--bg)}
-.house{position:relative;margin-top:16px;border-radius:12px;overflow:hidden;border:3px solid var(--ink)}
-.house svg{display:block;width:100%;height:auto;image-rendering:pixelated}
-.spot{position:absolute;text-decoration:none;margin:0;padding:0;background:transparent;border:3px solid transparent;border-radius:0;display:flex;align-items:flex-end;justify-content:center}
-.spot span{font:700 12px ui-monospace,Menlo,monospace;background:#1b1b2f;color:#fff;padding:3px 6px;margin-bottom:3px}
-.spot.sel{border-color:#ffe066;box-shadow:0 0 0 2px #1b1b2f}
-.spot:focus-visible{outline:3px solid #fff}
-#panel{margin-top:12px;min-height:150px}
-#panel .grid[hidden]{display:none}
+body{margin:0;background:var(--paper);color:var(--n);font:18px/1.35 "Patrick Hand","Chalkboard SE","Comic Sans MS",cursive}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:190px;gap:8px;padding:8px}
+.case{position:relative;overflow:hidden;border:3px solid var(--n);background:var(--wall);grid-column:span 6}
+.case>svg{position:absolute;right:0;bottom:0;width:100%;height:100%}
+.tiles{background-image:linear-gradient(#0002 2px,transparent 2px),linear-gradient(90deg,#0002 2px,transparent 2px);background-size:34px 34px}
+.stripes{background-image:repeating-linear-gradient(90deg,#fff5 0 14px,transparent 14px 30px)}
+.cap,.val{position:absolute;z-index:3;left:8px;background:#fffdf6;border:2px solid var(--n);padding:1px 10px}
+.cap{top:8px;pointer-events:none}
+.val{bottom:56px;font:22px/1.25 "Archivo Black","Arial Black",sans-serif;pointer-events:none}
+.noact .val{bottom:8px}
+.pills{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;display:flex;gap:6px}
+.pills a{flex:1;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;background:#fffdf6;border:2.5px solid var(--n);border-radius:22px;color:var(--n);text-decoration:none;font-size:19px}
+.pills a:active{background:#c8362e;color:#fff}
+.cover{position:absolute;inset:0;z-index:2}
+.cover:focus-visible,.pills a:focus-visible,.sync:focus-visible{outline:4px solid #1769c2;outline-offset:-4px}
+.sync{position:absolute;z-index:4;top:8px;right:8px;width:38px;height:38px;border:2px solid var(--n);border-radius:50%;background:#fffdf6;color:var(--n);font-size:20px;padding:0}
+.shade{position:absolute;inset:0;z-index:1;background:#0d1846;opacity:0;pointer-events:none;transition:opacity .25s}
+.off .shade{opacity:.5}
+.rays{display:none}.on .rays{display:inline}
+#hero{--wall:#8fd3ee}
+#hero .cap{font-size:20px}
+#clock{position:absolute;z-index:3;left:14px;top:42px;font:clamp(48px,9vw,96px)/1 "Archivo Black","Arial Black",sans-serif;text-shadow:3px 3px 0 #fffdf6,-2px -2px 0 #fffdf6,2px -2px 0 #fffdf6,-2px 2px 0 #fffdf6}
+#hero.night{--wall:#26356b}
+.sun{fill:#ffd23f}.night .sun{fill:#fff3c4}.stars{display:none}.night .stars{display:inline}
 @media (min-width:700px){
-main{max-width:720px;padding:28px 28px 56px}
-.house{max-width:calc((100vh - 150px)*0.7767);margin-left:auto;margin-right:auto}
-.spot span{font-size:16px;padding:6px 10px;margin-bottom:6px}
-.tile{min-height:120px}.tile b{font-size:20px}.tile small{font-size:14px}
+#board{height:100vh;height:100dvh;min-height:660px;grid-auto-rows:auto;grid-template-rows:1.15fr 1.15fr 1fr 1fr .85fr}
+#hero,#weather{grid-column:span 3}
+#music{grid-column:span 6}
+#salon{grid-column:span 4}#camera{grid-column:span 2}
+#chambre,#bebe,#smart,#air{grid-column:span 3}
+.cap{font-size:22px}
 }
-@media (min-width:700px) and (orientation:portrait){.house{max-width:calc((100vh - 380px)*0.7767)}}
-@media (min-width:900px) and (orientation:landscape){
-main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-content:start}
-main>h1,main>p{grid-column:1/-1}
-.house{grid-column:1;align-self:start;position:sticky;top:12px;width:100%;margin-top:14px}
-.side{grid-column:2}
-}
+#weather{--wall:#bfe3f2}
+#wbody{position:absolute;left:8px;right:8px;top:52px;bottom:30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px}
+#wbody>*{background:#fffdf6;border:2px solid var(--n);padding:0 10px;max-width:100%}
+#wtemp{font:clamp(30px,5vw,52px)/1.2 "Archivo Black","Arial Black",sans-serif}
+#wbody>:empty{display:none}
+#wicon{position:absolute;right:12px;top:8px;font-size:48px;line-height:1}
+#wbtn{position:absolute;right:8px;bottom:6px;font:inherit;font-size:16px;background:#fffdf6;border:2px solid var(--n);border-radius:18px;padding:2px 12px;color:var(--n)}
+#wsrc{position:absolute;left:8px;bottom:7px;font-size:13px;background:#fffdf6;color:var(--n);padding:0 4px}
+main{max-width:720px;margin:auto;padding:8px 16px 48px}
+h2{font-size:24px;margin:20px 0 8px}
+details{background:#fffdf6;border:2.5px solid var(--n);padding:10px 14px;margin-top:10px}
+summary{cursor:pointer;font-size:21px}li{margin:6px 0}ol,ul{padding-left:20px}
+label{display:block;margin-top:10px}
+input{width:100%;padding:10px;font-size:17px;font-family:inherit;border:2px solid var(--n)}
+form button{margin-top:12px;padding:10px 18px;font:inherit;border:2.5px solid var(--n);border-radius:22px;background:#c8362e;color:#fff}
+@media (min-width:700px) and (max-height:760px){#wbody{top:44px;bottom:26px;gap:1px;font-size:15px;line-height:1.15}#wtemp{font-size:28px}#wicon{font-size:32px}#wbtn,#wsrc{bottom:3px}#wbtn{font-size:13px}}
+@media (min-width:900px) and (orientation:landscape){#board{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:1.1fr 1.15fr 1fr 1fr}#hero,#weather,#chambre,#bebe,#music{grid-column:span 6}#salon{grid-column:span 8}#camera{grid-column:span 4}#smart,#air{grid-column:span 3}#music .pills{gap:4px}}
+#music .pills a:nth-child(-n+3){font-size:30px}
 </style>
 </head>
 <body>
-<main>
-<h1>Ma Maison</h1>
-<p>Touchez <b>Salon</b> ou <b>Prise</b> pour lancer l'allumage, et <b>Caméra</b> pour ouvrir le babyphone. Les autres pièces affichent leurs commandes. Le dessin n'indique pas l'état réel.</p>
-<div class="house" id="house"><svg id="art" viewBox="0 0 160 206" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
-<div class="side">
-<section id="panel" aria-live="polite">
-<h2 id="ptitle">Choisissez une pièce</h2>
-<div class="grid" data-g="salon" hidden></div><div class="grid" data-g="chambre" hidden></div><div class="grid" data-g="bebe" hidden></div><div class="grid" data-g="camera" hidden></div><div class="grid" data-g="smart" hidden></div><div class="grid" data-g="air" hidden></div>
+<div id="board">
+<section class="case" id="hero">
+<svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="stars" fill="#fff"><circle cx="330" cy="40" r="3"/><circle cx="450" cy="75" r="2"/><circle cx="560" cy="28" r="3"/><circle cx="740" cy="95" r="2"/></g>
+<circle class="sun" cx="670" cy="62" r="30" stroke="#17171a" stroke-width="3"/>
+<g stroke="#17171a" stroke-width="3" stroke-linejoin="round">
+<path d="M380 72q6-24 34-15 14-28 44-6 32-6 28 21z" fill="#fff"/>
+<path d="M-10 170Q120 80 290 150Q440 70 600 145Q710 100 810 140V250H-10z" fill="#8fbf5a"/>
+<path d="M-10 195Q200 140 420 190T810 175V250H-10z" fill="#4f9a4c"/>
+<path d="M300 250Q420 205 520 205T690 185h40Q600 215 580 222T520 250z" fill="#eed9a4"/>
+<path d="M560 184v-52h86v52z" fill="#f6ead0"/><path d="M550 134l53-40 53 40z" fill="#d3493a"/><path d="M594 184v-28h20v28zM568 144h18v16h-18zM622 144h18v16h-18z" fill="#6aa9c9"/>
+<path d="M706 196v-34M120 220v-34M158 228v-26" fill="none"/>
+<circle cx="706" cy="150" r="24" fill="#2f7a43"/><circle cx="120" cy="174" r="24" fill="#2f7a43"/><circle cx="158" cy="195" r="18" fill="#3c8a4b"/>
+</g></svg>
+<span class="cap" id="date">Ma Maison</span><div id="clock">--:--</div>
 </section>
-
-<h2>Mise en route</h2>
+<section class="case" id="weather" aria-live="polite">
+<span class="cap">La météo</span><span id="wicon" aria-hidden="true"></span>
+<div id="wbody"><div id="wtemp"></div><div id="wtext">Choisissez votre ville</div><div id="wmore"></div></div>
+<a id="wsrc" href="https://open-meteo.com/">Open-Meteo.com</a><button type="button" id="wbtn">Ma ville</button>
+</section>
+</div>
+<main>
+<h2>Réglages et aide</h2>
+<details id="citybox"><summary>Ville de la météo</summary>
+<form id="cityform"><label>Nom de la ville<input id="city" autocomplete="off"></label><button>Afficher la météo</button></form>
+<p>Le nom saisi est envoyé à Open-Meteo pour trouver la ville. Elle est mémorisée dans ce navigateur, si celui-ci l'autorise, et n'est pas écrite dans le fichier du site.</p></details>
+<details><summary>Raccourcis Apple Music</summary>
+<ul><li><b>Musique précédent :</b> action pour revenir au morceau précédent.</li><li><b>Musique lecture pause :</b> action « Lecture/Pause ».</li><li><b>Musique suivant :</b> action pour passer au morceau suivant.</li><li><b>Musique playlist :</b> action « Écouter de la musique », puis choisissez votre playlist.</li><li><b>Musique ouvrir :</b> « Ouvrir l'app », puis Musique.</li></ul>
+<p>Les noms des actions peuvent varier selon la version de l'iPad.</p></details>
+<p>Les cases suivent les commandes lancées ici, pas l'état réel des appareils. Le bouton ↻ corrige seulement le dessin.</p>
 <details><summary>1. Premier test</summary>
 <ol>
 <li>Dans l'app <b>Raccourcis</b>, créez un raccourci nommé <b>Babyphone</b> avec l'action « Ouvrir l'app » et choisissez Béaba Zen Connect.</li>
-<li>Dans la maison, touchez la pièce Caméra.</li>
+<li>Touchez la case Caméra.</li>
 <li>Si rien ne se passe, l'affichage utilisé bloque probablement le lien. Utilisez alors le widget Raccourcis (étape 4).</li>
 </ol></details>
 <details><summary>2. Lumières et appareils Smart Life</summary>
@@ -86,7 +121,7 @@ main>h1,main>p{grid-column:1/-1}
 <p>Le nom saisi doit être identique à celui du raccourci. Il est mémorisé dans ce navigateur uniquement, si celui-ci l'autorise.</p>
 <form id="form"><div id="fields"></div><button>Enregistrer</button> <span id="msg" role="status"></span></form>
 </details>
-</div>
+
 </main>
 <script>
 const DEFAULTS=[
@@ -99,20 +134,130 @@ const DEFAULTS=[
 ["camera","👶 Babyphone","Babyphone"],
 ["smart","🔌 Marche","Prise allumée"],
 ["smart","⏻ Arrêt","Prise éteinte"],
-["air","🔥 Ouvrir Air+","Chauffage"]];
+["air","🔥 Ouvrir Air+","Chauffage"],
+["music","⏮ Précédent","Musique précédent"],
+["music","⏯ Lecture / pause","Musique lecture pause"],
+["music","⏭ Suivant","Musique suivant"],
+["music","🎶 Playlist","Musique playlist"],
+["music","Ouvrir Musique","Musique ouvrir"]];
 let names=DEFAULTS.map(d=>d[2]);
 try{const s=JSON.parse(localStorage.getItem("mm-names-v2"));if(Array.isArray(s))names=names.map((n,i)=>typeof s[i]==="string"&&s[i].trim()?s[i]:n)}catch(e){}
 const url=n=>"shortcuts://run-shortcut?name="+encodeURIComponent(n);
-function render(){
-  document.querySelectorAll(".grid").forEach(g=>g.textContent="");
-  DEFAULTS.forEach(([group,label],i)=>{
-    const a=document.createElement("a");a.className="tile";a.href=url(names[i]);
-    const b=document.createElement("b");b.textContent=label;
-    const s=document.createElement("small");s.textContent=names[i];
-    a.append(b,s);document.querySelector('[data-g="'+group+'"]').append(a);
-  });
-  document.querySelectorAll("a.spot[data-run]").forEach(a=>a.href=url(names[a.dataset.run]));
+const PAIRS={salon:[0,1],chambre:[2,3],bebe:[4,5],smart:[7,8]};
+let lit={};
+try{const v=JSON.parse(localStorage.getItem("mm-lit"));if(v&&typeof v==="object")lit=v}catch(e){}
+const INK='stroke="#17171a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const floor=c=>`<path d="M-900 142h1500v60H-900z" fill="${c}"/>`;
+const lamp=x=>`<g class="rays" stroke="#f2a900" stroke-width="4"><path d="M${x-30} 52l-13-7M${x+30} 52l13-7M${x} 28V16M${x-22} 34l-10-10M${x+22} 34l10-10"/></g><path d="M${x-14} 38h28l12 28h-52z" fill="#ffd62e"/><path d="M${x} 66v52M${x-14} 120h28" fill="none"/>`;
+const picture=(x,y)=>`<path d="M${x} ${y}h58v42h-58z" fill="#fff"/><path d="M${x+6} ${y+34}l16-18 11 11 8-7 11 14z" fill="#4f9a4c"/><circle cx="${x+43}" cy="${y+11}" r="5" fill="#ffd62e"/>`;
+const plant=(x)=>`<path d="M${x} 114h34l-6 28h-22z" fill="#c8693d"/><path d="M${x+17} 114q-30-6-30-32 24 2 30 32q-2-38 12-48 16 24-12 48q6-26 32-24-2 24-32 24" fill="#3f8f4d"/>`;
+const ART={
+salon:floor("#b97b46")+picture(96,30)+`<path d="M60 90q0-14 14-14h98q14 0 14 14v34H60z" fill="#c8362e"/><path d="M48 98h24v20h102V98h24v40H48zM62 138v8M184 138v8" fill="#e0584a"/><path d="M82 94h36v24H82z" fill="#f4c542"/>`+lamp(240)+plant(272),
+chambre:floor("#b97b46")+picture(104,26)+`<path d="M90 70v76M90 100h126v28H90M216 100v46" fill="#a9683a"/><path d="M96 86h34v16H96z" fill="#fff"/><path d="M128 100q44-14 88 2v26h-88z" fill="#3f6fb5"/><path d="M228 120h44v24h-44z" fill="#a9683a"/>`+lamp(250),
+bebe:floor("#c98f55")+`<path d="M170 0v26M140 30h60M140 30v14M200 30v18" fill="none"/><circle cx="140" cy="52" r="9" fill="#f4c542"/><path d="M192 48h16l-8 18z" fill="#6fb7a0"/><path d="M92 74v70M204 74v70M92 84h112M92 130h112M111 84v46M130 84v46M149 84v46M168 84v46M187 84v46" fill="none"/><circle cx="130" cy="114" r="12" fill="#ffd9b8"/><path d="M139 112q32-14 60 3v15h-60z" fill="#f29bb0"/>`+lamp(252),
+camera:floor("#9a7a5c")+`<path d="M196 112h18v22h-18z" fill="#8c96a3"/><path d="M166 134h78v10h-78z" fill="#8c96a3"/><rect x="158" y="46" width="94" height="68" rx="18" fill="#fff"/><circle cx="205" cy="80" r="23" fill="#27324a"/><circle cx="205" cy="80" r="11" fill="#6fd0f5"/><circle cx="210" cy="75" r="4" fill="#fff"/><circle cx="238" cy="60" r="5" fill="#46b95a"/>`,
+smart:floor("#a9683a")+`<rect x="146" y="40" width="70" height="70" rx="9" fill="#fff"/><circle cx="181" cy="75" r="25" fill="#e8e8e2"/><circle cx="171" cy="75" r="5" fill="#17171a"/><circle cx="191" cy="75" r="5" fill="#17171a"/><circle class="rays" cx="207" cy="49" r="5" fill="#2fd15a"/><path d="M181 110q0 34 60 32" fill="none"/>`+plant(252),
+music:floor("#a9683a")+`<path d="M70 66V30l30-8v36" fill="none"/><ellipse cx="62" cy="67" rx="9" ry="7" fill="#17171a"/><ellipse cx="92" cy="59" rx="9" ry="7" fill="#17171a"/><rect x="126" y="86" width="112" height="56" rx="8" fill="#d99a52"/><ellipse cx="172" cy="87" rx="40" ry="15" fill="#2b2b33"/><ellipse cx="172" cy="87" rx="12" ry="5" fill="#c8362e"/><path d="M224 62v20l-26 8" fill="none"/><rect x="256" y="54" width="46" height="88" rx="7" fill="#6d4a35"/><circle cx="279" cy="80" r="11" fill="#e8e8e2"/><circle cx="279" cy="116" r="17" fill="#e8e8e2"/>`,
+air:floor("#b97b46")+`<path d="M110 22h70v66h-70z" fill="#bfe6f5"/><path d="M145 22v66M110 55h70" fill="none"/><path d="M102 18q22 30 0 76H90V18zM188 18q-22 30 0 76h12V18z" fill="#c8362e"/><rect x="214" y="58" width="58" height="80" rx="11" fill="#4b5262"/><path d="M225 76h36M225 90h36M225 104h36M225 118h36" stroke="#e3e7ee"/><path d="M222 138v6M264 138v6" fill="none"/>`};
+// [id, cartouche, fond, motif, raccourci au toucher de la case, boutons [texte, position dans DEFAULTS]]
+const ROOMS=[
+["salon","Pendant ce temps, au salon…","#f7d98b","stripes",0,[["Allumer",0],["Éteindre",1]]],
+["camera","Caméra","#cfdde4","",6,[["Voir bébé",6]]],
+["chambre","La chambre","#c9bdea","stripes",null,[["Allumer",2],["Éteindre",3]]],
+["bebe","La chambre bébé","#aedcf0","",null,[["Allumer",4],["Éteindre",5]]],
+["smart","La prise","#fbf1d9","tiles",7,[["Marche",7],["Arrêt",8]]],
+["air","Le chauffage","#f6c3a8","",null,[["Ouvrir Air+",9]]],
+["music","En musique avec Apple Music","#f8e6a6","stripes",null,[["⏮\uFE0E",10],["⏯\uFE0E",11],["⏭\uFE0E",12],["Playlist",13],["Ouvrir",14]]]];
+const views={},links=[];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+function paint(){
+  links.forEach(([a,i])=>a.href=url(names[i]));
+  for(const[g,v]of Object.entries(views)){
+    const on=lit[g]===true;
+    v.box.classList.toggle("on",on);v.box.classList.toggle("off",!on);
+    v.val.textContent=g==="smart"?(on?"En marche":"Arrêt"):(on?"Allumé":"Éteint");
+    if(v.cover){v.cover.href=url(names[PAIRS[g][on?1:0]]);v.cover.setAttribute("aria-label",v.title+" : "+(on?"éteindre":"allumer"))}
+  }
 }
+function setLit(g,on){
+  lit[g]=on;
+  try{localStorage.setItem("mm-lit",JSON.stringify(lit))}catch(e){}
+  paint();
+}
+// le dessin change juste après le départ du lien
+const later=(g,on)=>setTimeout(()=>setLit(g,on),0);
+ROOMS.forEach(([g,title,wall,pattern,tap,pills])=>{
+  const box=el("section","case "+pattern);box.id=g;box.style.setProperty("--wall",wall);
+  box.innerHTML=`<svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g ${INK}>${ART[g]}</g></svg><i class="shade"></i>`;
+  box.append(el("span","cap",title));
+  let cover=null;
+  if(tap!==null){
+    cover=el("a","cover");cover.setAttribute("aria-label",title);
+    if(PAIRS[g])cover.addEventListener("click",()=>later(g,lit[g]!==true));else links.push([cover,tap]);
+    box.append(cover);
+  }
+  const bar=el("div","pills");
+  pills.forEach(([text,i])=>{
+    const a=el("a","",text);a.setAttribute("aria-label",DEFAULTS[i][2]);links.push([a,i]);bar.append(a);
+    if(PAIRS[g])a.addEventListener("click",()=>later(g,i===PAIRS[g][0]));
+  });
+  box.append(bar);
+  if(PAIRS[g]){
+    const val=el("span","val"),sync=el("button","sync","↻");sync.type="button";
+    sync.setAttribute("aria-label",title+" : corriger le dessin sans commander l'appareil");
+    sync.addEventListener("click",()=>setLit(g,lit[g]!==true));
+    box.append(val,sync);views[g]={box,val,cover,title};
+  }
+  document.getElementById("board").append(box);
+});
+function render(){paint()}
+function tick(){
+  const d=new Date();
+  document.getElementById("clock").textContent=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  const t=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  document.getElementById("date").textContent=t[0].toUpperCase()+t.slice(1)+"…";
+  document.getElementById("hero").classList.toggle("night",d.getHours()<8||d.getHours()>=18);
+}
+tick();setInterval(tick,10000);
+// météo : Open-Meteo, sans clé
+const $=id=>document.getElementById(id);
+const SKY=[[[0],"☀️","Ciel dégagé"],[[1,2],"🌤️","Peu à partiellement nuageux"],[[3],"☁️","Couvert"],[[45,48],"🌫️","Brouillard"],[[51,53,55,56,57],"🌦️","Bruine"],[[61,63,65,66,67,80,81,82],"🌧️","Pluie"],[[71,73,75,77,85,86],"🌨️","Neige"],[[95,96,99],"⛈️","Orage"]];
+let place=null,lastWeather=0,request=0;
+try{const v=JSON.parse(localStorage.getItem("mm-city"));if(v&&Number.isFinite(v.lat)&&Number.isFinite(v.lon))place=v}catch(e){}
+function show(temp,text,more,icon){$("wtemp").textContent=temp;$("wtext").textContent=text;$("wmore").textContent=more;$("wicon").textContent=icon}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function weather(){
+  if(!place)return;
+  const id=++request;
+  try{
+    const d=await getJSON("https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1");
+    if(id!==request)return;
+    const t=d.current.temperature_2m;if(!Number.isFinite(t))throw new Error("vide");
+    const k=SKY.find(x=>x[0].includes(d.current.weather_code))||[0,"","Temps variable"];
+    const r=v=>Number.isFinite(v)?Math.round(v):"–";
+    const now=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    show(Math.round(t)+"°",place.name+" · "+k[2],"Min "+r(d.daily.temperature_2m_min[0])+"° · Max "+r(d.daily.temperature_2m_max[0])+"° · Pluie "+r(d.daily.precipitation_probability_max[0])+" % · à "+now,k[1]);
+    lastWeather=Date.now();
+  }catch(e){if(id===request){lastWeather=0;show("","Météo indisponible","Nouvel essai automatique","")}}
+}
+$("wbtn").addEventListener("click",()=>{$("citybox").open=true;$("citybox").scrollIntoView();$("city").focus()});
+$("cityform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const q=$("city").value.trim();if(!q)return;
+  ++request;show("","Recherche…","","");scrollTo(0,0);
+  try{
+    const d=await getJSON("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&format=json&name="+encodeURIComponent(q));
+    const c=d.results&&d.results[0];
+    if(!c){place=null;show("","Ville introuvable","Vérifiez le nom","");return}
+    place={name:c.name,lat:c.latitude,lon:c.longitude};
+    try{localStorage.setItem("mm-city",JSON.stringify(place))}catch(x){}
+    weather();
+  }catch(x){show("","Météo indisponible","Réessayez dans un moment","")}
+});
+if(place){show("","Chargement…","","");weather()}
+setInterval(weather,30*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastWeather>10*60*1000)weather()});
+document.addEventListener("visibilitychange",tick);
 DEFAULTS.forEach((d,i)=>{
   const l=document.createElement("label");l.textContent=DEFAULTS[i][2];
   const f=document.createElement("input");f.value=names[i];
@@ -126,59 +271,6 @@ document.getElementById("form").addEventListener("submit",e=>{
   document.getElementById("msg").textContent=ok?"Enregistré":"Appliqué, mais non mémorisé";
 });
 
-const art=document.getElementById("art");
-function R(x,y,w,h,c){const r=document.createElementNS("http://www.w3.org/2000/svg","rect");for(const[k,v]of Object.entries({x,y,width:w,height:h,fill:c}))r.setAttribute(k,v);art.append(r)}
-// ciel, lune, étoiles, sol
-R(0,0,160,206,"#27304f");R(132,8,10,10,"#fff1b8");R(136,6,10,10,"#27304f");
-[[10,10],[30,22],[48,8],[112,20],[152,34],[8,38],[100,6]].forEach(p=>R(p[0],p[1],1,1,"#fff"));
-// cheminée et toit
-R(112,16,10,24,"#8a4b3c");R(110,14,14,3,"#5f3128");
-for(let i=0;i<13;i++){const w=20+i*11;R(80-w/2,14+i*3,w,3,i%2?"#b8483f":"#d25a4a")}
-R(0,194,160,12,"#3f7d4e");for(let x=2;x<160;x+=9)R(x,193,2,1,"#5da368");
-R(10,53,140,141,"#4a342c");
-R(14,56,64,42,"#d9c8ee");R(82,56,64,42,"#b9d8e8");
-R(14,102,64,42,"#f2d6a2");R(82,102,64,42,"#cfd6dc");
-R(14,148,64,42,"#c9dfb4");R(82,148,64,42,"#e6c3cf");
-[[14,94,64],[82,94,64],[14,140,64],[82,140,64],[14,186,64],[82,186,64]].forEach(([x,y,w])=>{R(x,y,w,4,"#9a6b45");for(let i=7;i<w;i+=12)R(x+i,y,1,4,"#704a2e")});
-function lamp(x,y){R(x+4,y,10,3,"#ffe066");R(x+2,y+3,14,3,"#ffd23f");R(x,y+6,18,3,"#f4b92e");R(x+8,y+9,2,8,"#4a342c");R(x+4,y+17,10,2,"#4a342c")}
-// chambre : grand lit et lampe de chevet
-R(20,72,4,22,"#704a2e");R(24,82,34,8,"#7b6fc4");R(25,78,11,5,"#fff");R(24,90,34,2,"#704a2e");R(55,90,3,4,"#704a2e");
-R(60,86,16,8,"#9a6b45");lamp(59,67);
-// chambre bébé : berceau, lampe, caméra
-R(86,74,24,3,"#fff");for(let x=86;x<=108;x+=4)R(x,76,2,16,"#fff");R(86,86,24,6,"#f4a6b8");R(90,82,8,5,"#ffd9b8");
-lamp(112,75);
-// salon : lampe et canapé
-lamp(18,121);R(42,126,28,10,"#c4534a");R(39,130,5,10,"#9e3d37");R(68,130,5,10,"#9e3d37");R(44,132,24,6,"#dd6b5f");
-// pièce caméra
-R(102,108,24,20,"#f5f5f5");R(108,112,12,12,"#26263a");R(112,115,4,4,"#7fd6ff");R(112,128,4,8,"#8a8a99");R(104,136,20,3,"#8a8a99");R(121,110,3,2,"#7fbf6a");
-// prise et plante
-R(32,158,18,18,"#f7f7f2");R(35,164,3,4,"#333");R(44,164,3,4,"#333");R(40,170,2,2,"#333");
-R(62,174,10,12,"#a8603d");R(64,164,6,10,"#3f7d4e");R(60,167,4,4,"#5da368");R(70,162,4,5,"#5da368");
-// chauffage et fenêtre
-R(122,154,18,16,"#6b4a3a");R(124,156,14,12,"#27304f");R(130,156,2,12,"#6b4a3a");
-R(94,160,18,25,"#3b3d46");R(97,163,12,16,"#8b8f9c");for(let y=165;y<178;y+=3)R(97,y,12,1,"#3b3d46");R(95,185,16,2,"#222");
-// [panneau, étiquette, titre, x, y, largeur, raccourci lancé au toucher]
-const ROOMS=[
-["chambre","Chambre","Chambre · lumière Hue",14,56,64],
-["bebe","Chambre bébé","Chambre bébé · lumière Hue",82,56,64],
-["salon","💡 Salon","Salon · lumière Hue",14,102,64,0],
-["camera","📷 Caméra","Caméra · babyphone Béaba",82,102,64,6],
-["smart","🔌 Prise","Prise · Smart Life",14,148,64,7],
-["air","Chauffage","Chauffage · Air+",82,148,64]];
-ROOMS.forEach(([g,short,title,x,y,w,run])=>{
-  const direct=run!==undefined;
-  const b=document.createElement(direct?"a":"button");b.className="spot";
-  if(direct)b.dataset.run=run;else b.type="button";
-  b.setAttribute("aria-label",title);
-  Object.assign(b.style,{left:x/1.6+"%",top:y/2.06+"%",width:w/1.6+"%",height:42/2.06+"%"});
-  const t=document.createElement("span");t.textContent=short;b.append(t);
-  b.addEventListener("click",()=>{
-    document.querySelectorAll(".spot").forEach(o=>o.classList.toggle("sel",o===b));
-    document.getElementById("ptitle").textContent=title;
-    document.querySelectorAll("#panel .grid").forEach(p=>p.hidden=p.dataset.g!==g);
-  });
-  document.getElementById("house").append(b);
-});
 render();
 </script>
 </body>
